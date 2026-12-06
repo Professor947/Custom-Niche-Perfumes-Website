@@ -53,6 +53,7 @@ export function EnquiryForm() {
 
   const [step, setStep] = useState(0);
   const [maxStep, setMaxStep] = useState(0);
+  const [restoredDraft, setRestoredDraft] = useState(false);
   const [prefilledQty, setPrefilledQty] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   const [attempted, setAttempted] = useState<Set<number>>(() => new Set());
@@ -71,6 +72,8 @@ export function EnquiryForm() {
       const restored = Math.min(Math.max(0, draft.step | 0), REVIEW);
       setStep(restored);
       setMaxStep(Math.min(Math.max(restored, draft.maxStep ?? 0), REVIEW));
+      const v = draft.values;
+      setRestoredDraft(Boolean(v.fullName?.trim() || v.about?.trim() || v.email?.trim() || restored > 0));
     }
     const p = params.get("purpose");
     if (isPurpose(p)) setValue("purpose", p);
@@ -159,6 +162,22 @@ export function EnquiryForm() {
 
   const onBack = () => step > 0 && goTo(step - 1);
 
+  /** Discard the saved draft and begin again from step 1. */
+  const startOver = () => {
+    if (!window.confirm(F.startOverConfirm)) return;
+    clearDraft();
+    reset(defaultValues);
+    const p = params.get("purpose");
+    if (isPurpose(p)) setValue("purpose", p);
+    setAttempted(new Set());
+    setPrefilledDate(false);
+    setPrefilledQty(null);
+    setStatus("idle");
+    setMaxStep(0);
+    setRestoredDraft(false);
+    goTo(0);
+  };
+
   /** Jump to any step already reached. Going forward requires the current step to be valid. */
   const jumpTo = (target: number) => {
     if (target === step || target > maxStep) return;
@@ -218,6 +237,18 @@ export function EnquiryForm() {
 
   return (
     <FormProvider {...methods}>
+      {restoredDraft && (
+        <div role="status" className="mb-8 flex flex-col gap-3 border-l-2 border-gold bg-sand/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm leading-relaxed text-ink">{F.restoredNotice}</p>
+          <button
+            type="button"
+            onClick={startOver}
+            className="min-h-11 shrink-0 self-start text-sm font-medium text-gold-deep underline underline-offset-4 hover:text-ink sm:self-auto"
+          >
+            {F.startOver}
+          </button>
+        </div>
+      )}
       <div ref={headingRef} className="scroll-mt-24">
         <Progress current={step} maxStep={maxStep} onJump={jumpTo} />
       </div>
