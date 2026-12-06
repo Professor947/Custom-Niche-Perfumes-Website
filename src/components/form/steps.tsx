@@ -66,17 +66,6 @@ export function StepPurpose() {
         </div>
       </Group>
 
-      {purpose === "enthusiast" && (
-        <div className={`${stack} border-l-2 border-gold pl-5`}>
-          <Field name="collectionSize" label={s.collectionSize} optional error={err("collectionSize")}>
-            <Select options={s.collectionSizeOptions} placeholder={s.selectPlaceholder} error={err("collectionSize")} {...register("collectionSize")} />
-          </Field>
-          <Field name="enthusiastGoal" label={s.enthusiastGoal} error={err("enthusiastGoal")}>
-            <TextArea rows={3} placeholder={s.enthusiastGoalPlaceholder} error={err("enthusiastGoal")} {...register("enthusiastGoal")} />
-          </Field>
-        </div>
-      )}
-
       {purpose === "individual" && (
         <div className={`${stack} border-l-2 border-gold pl-5`}>
           <Field name="brandName" label={s.brandName} optional error={err("brandName")}>
