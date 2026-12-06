@@ -460,7 +460,7 @@ export const en = {
       title: "Review your brief",
       intro: "Check everything looks right. You can edit any section.",
       sharingNotice: (email: string, phone: string) =>
-        `When you send this brief, a copy will be emailed to ${email}, and we'll contact you about it on WhatsApp at ${phone}.`,
+        `A copy will be emailed to ${email}, and sent on WhatsApp at ${phone}.`,
       edit: "Edit",
       empty: "—",
       sections: {
