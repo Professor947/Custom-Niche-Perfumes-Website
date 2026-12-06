@@ -29,13 +29,12 @@ All variables are listed and explained in [`.env.example`](./.env.example).
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Email shown in the footer |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | `[WHATSAPP_NUMBER]` in `+92…` format; powers every WhatsApp link |
 | `NEXT_PUBLIC_CALENDLY_URL` | `[CALENDLY_URL]` — the consultation event link |
-| `NEXT_PUBLIC_MIN_LEAD_TIME_WEEKS` | `[MIN_LEAD_TIME_WEEKS]` — shown on the site; dates sooner than this trigger a soft warning |
 | `NEXT_PUBLIC_MIN_ORDER_QTY` | `[MIN_ORDER_QTY]` — `0` means no minimum; otherwise the form enforces it |
 | `NEXT_PUBLIC_INSTAGRAM_URL` / `_HANDLE` | Footer Instagram link |
 | `NEXT_PUBLIC_SITE_URL` | Your live domain (canonical, Open Graph, JSON-LD) |
 | `OWNER_EMAIL` | `[OWNER_EMAIL]` — where new briefs are sent (server-only) |
 | `RESEND_API_KEY` | Resend API key (server-only) |
-| `EMAIL_FROM` | Sender, e.g. `Atelier Noor <briefs@yourdomain.pk>`. The domain must be verified in Resend. |
+| `EMAIL_FROM` | Sender, e.g. `Omar Khayyam <briefs@yourdomain.pk>`. The domain must be verified in Resend. |
 | `GOOGLE_SHEETS_WEBHOOK_URL` | Optional. Leave empty to skip. |
 
 `NEXT_PUBLIC_*` values are baked in at build time, so **redeploy after changing them**. As an alternative to env vars, you can edit the fallback values directly in `src/content/site.ts`.
@@ -101,6 +100,7 @@ Then choose **Deploy → New deployment → Web app**, set "Who has access" to *
 |---|---|
 | **All copy** (every heading, paragraph, FAQ, form label, option, error and email text) | `src/content/en.ts` |
 | Business details / placeholders | `.env.local`, or fallbacks in `src/content/site.ts` |
+| Minimum lead times by order size | `leadTimeTiers` in `src/content/site.ts` (the matching wording is in `en.ts`: `howItWorks.leadTime`, the FAQ and `form.step5`) |
 | Fragrance families & note chips | `families` in `src/content/en.ts` (used by the home page and the form) |
 | Bottle & packaging images | Replace files in `public/placeholders/` (keep the names, or change the `src` paths in `bottles.items` in `en.ts`). JPG/PNG/WebP all work. |
 | Favicon | `src/app/icon.svg` (placeholder) |
@@ -134,6 +134,12 @@ src/
 
 - **Draft persistence:** answers and the current step are saved to `localStorage` on every change and restored on reload. The draft is cleared only after a successful submission.
 - **`?purpose=individual|event|corporate`** pre-selects step 2. The "Who it's for" cards link this way.
+- **Revisiting answers:** the step list at the top is clickable for any step already reached, and once the client has seen the review, every step shows a "Back to review" button.
+- **Notes step:** "Notes I like" and "Perfumes I've enjoyed" are tabs. Both are kept and sent; at least one must be filled.
+- **Quantity check:** for events and corporate orders, the bottle total in step 4 must equal the guest / recipient number from step 2. Step 4 starts with that number filled in.
+- **Lead time:** step 5 shows the minimum for the order size (≤5 bottles: 1 week, ≤10: 2, ≤20: 3, ≤50: 4, over 50: agreed together) and warns, without blocking, if the date is sooner.
+- **Marketing opt-in:** step 6 has an optional, unticked checkbox for news and offers; the answer appears in the owner email.
+- **Client copy:** the confirmation email includes a full copy of the brief, and the thank-you page lets the client view what they sent.
 - **Spam:** a hidden honeypot field (bots that fill it get a fake success), plus an in-memory limit of 5 submissions per IP per 10 minutes. The limit is per server instance; for heavier traffic, use a shared store such as Upstash Redis.
 - **Phone numbers:** `03XXXXXXXXX`, `923XXXXXXXXX` and `+923XXXXXXXXX` (spaces and dashes allowed) are accepted and stored as `+923XXXXXXXXX`.
 - **No real brands:** the comparison section and all copy are deliberately brand-free. Please keep it that way when editing.

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { content, site, whatsappLink } from "@/content";
+import { content, formatPhone, site, whatsappLink } from "@/content";
 import { Container, Ornament } from "./ui";
 
 export function Footer() {
@@ -18,6 +18,7 @@ export function Footer() {
               {f.contactHeading}
             </h2>
             <dl className="space-y-3 text-sm">
+              {site.contactEmail && (
               <div className="flex gap-3">
                 <dt className="w-24 shrink-0 text-ivory/60">{f.emailLabel}</dt>
                 <dd>
@@ -26,14 +27,16 @@ export function Footer() {
                   </a>
                 </dd>
               </div>
+              )}
               <div className="flex gap-3">
                 <dt className="w-24 shrink-0 text-ivory/60">{f.whatsappLabel}</dt>
                 <dd>
                   <a className="text-ivory hover:text-gold-light" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
-                    {site.whatsappNumber}
+                    {formatPhone(site.whatsappNumber)}
                   </a>
                 </dd>
               </div>
+              {site.instagramUrl && (
               <div className="flex gap-3">
                 <dt className="w-24 shrink-0 text-ivory/60">{f.instagramLabel}</dt>
                 <dd>
@@ -42,6 +45,7 @@ export function Footer() {
                   </a>
                 </dd>
               </div>
+              )}
               <div className="flex gap-3">
                 <dt className="w-24 shrink-0 text-ivory/60">{f.locationLabel}</dt>
                 <dd className="text-ivory">{f.location}</dd>

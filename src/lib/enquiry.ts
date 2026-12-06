@@ -8,7 +8,7 @@
  * those issues to its own fields.
  */
 import { z } from "zod";
-import { content, site } from "@/content";
+import { content, minLeadWeeks, site } from "@/content";
 
 const E = content.form.errors;
 
@@ -42,11 +42,9 @@ export const enquiryBaseSchema = z.object({
   corporateUseOther: str,
   recipientCount: str,
   // Step 3
-  knowsNotes: z.boolean().default(true),
   likedNotes: strArr,
   specificNotes: str,
   dislikedNotes: str,
-  usesReferences: z.boolean().default(false),
   references: z.array(z.object({ name: str, liked: str })).default([]),
   intensity: str,
   wearTimes: strArr,
@@ -61,7 +59,7 @@ export const enquiryBaseSchema = z.object({
   email: str,
   phone: str,
   contactMethod: str,
-  consent: z.boolean().default(false),
+  marketing: z.boolean().default(false),
   // Spam honeypot — must stay empty
   website: str,
 });
@@ -74,6 +72,8 @@ export const defaultValues: EnquiryValues = enquiryBaseSchema.parse({
 });
 
 /* ---------------- helpers ---------------- */
+
+const isWholeNumber = (v: string) => /^\d+$/.test(v.trim());
 
 const PHONE_RE = /^(?:\+92|92|0)(3\d{9})$/;
 export function normalisePkPhone(input: string): string | null {
@@ -99,11 +99,17 @@ export function weeksFromToday(dateISO: string): number {
   return ms / (7 * 24 * 60 * 60 * 1000);
 }
 
-export function isRushed(dateISO: string): boolean {
-  return isISODate(dateISO) && weeksFromToday(dateISO) < site.minLeadTimeWeeks;
+/** True when the date is sooner than the minimum lead time for this many bottles. */
+export function isRushed(dateISO: string, bottles: number): boolean {
+  const min = minLeadWeeks(bottles);
+  return min !== null && isISODate(dateISO) && weeksFromToday(dateISO) < min;
 }
 
-const isWholeNumber = (v: string) => /^\d+$/.test(v.trim());
+/** The bottle count the client gave in step 2 (event guests / corporate recipients), if any. */
+export function expectedBottles(v: Pick<EnquiryValues, "purpose" | "guestCount" | "recipientCount">): number | null {
+  const raw = v.purpose === "event" ? v.guestCount : v.purpose === "corporate" ? v.recipientCount : "";
+  return isWholeNumber(raw) ? Number(raw) : null;
+}
 
 export function totalBottles(bottles: EnquiryValues["bottles"]): number {
   return bottles.reduce((sum, b) => sum + (isWholeNumber(b.quantity) ? Number(b.quantity) : 0), 0);
@@ -161,16 +167,14 @@ export const enquirySchema = enquiryBaseSchema.superRefine((v, ctx) => {
   }
 
   // Step 3
-  const filledRefs = v.usesReferences ? v.references.filter((r) => r.name.trim() || r.liked.trim()) : [];
-  const hasNotes = v.knowsNotes && (v.likedNotes.length > 0 || v.specificNotes.trim().length > 0);
+  const filledRefs = v.references.filter((r) => r.name.trim() || r.liked.trim());
+  const hasNotes = v.likedNotes.length > 0 || v.specificNotes.trim().length > 0;
   if (!hasNotes && filledRefs.length === 0) add(["notesPath"], F.step3.pathRequired);
-  if (v.usesReferences) {
-    if (v.references.length > 5) add(["references"], E.tooLong);
-    v.references.forEach((r, i) => {
-      if (r.liked.trim() && !r.name.trim()) add(["references", i, "name"], E.referenceName);
-      if (r.name.trim() && !r.liked.trim()) add(["references", i, "liked"], E.referenceLiked);
-    });
-  }
+  if (v.references.length > 5) add(["references"], E.tooLong);
+  v.references.forEach((r, i) => {
+    if (r.liked.trim() && !r.name.trim()) add(["references", i, "name"], E.referenceName);
+    if (r.name.trim() && !r.liked.trim()) add(["references", i, "liked"], E.referenceLiked);
+  });
   maxLen("specificNotes", 600);
   maxLen("dislikedNotes", 600);
   maxLen("avoidIngredients", 600);
@@ -188,6 +192,12 @@ export const enquirySchema = enquiryBaseSchema.superRefine((v, ctx) => {
   if (site.minOrderQty > 0 && totalBottles(v.bottles) < site.minOrderQty) {
     add(["bottlesTotal"], F.step4.minOrder(site.minOrderQty));
   }
+  const expected = expectedBottles(v);
+  const allQtyValid = v.bottles.every((b) => isWholeNumber(b.quantity) && Number(b.quantity) >= 1);
+  if (expected !== null && allQtyValid && totalBottles(v.bottles) !== expected) {
+    const who = v.purpose === "event" ? F.step4.mismatchWho.event : F.step4.mismatchWho.corporate;
+    add(["bottlesTotal"], F.step4.mismatch(totalBottles(v.bottles), expected, who));
+  }
   if (v.packaging.length === 0) add(["packaging"], E.atLeastOne);
 
   // Step 5
@@ -199,17 +209,16 @@ export const enquirySchema = enquiryBaseSchema.superRefine((v, ctx) => {
   if (!EMAIL_RE.test(v.email.trim())) add(["email"], E.email);
   if (!normalisePkPhone(v.phone)) add(["phone"], E.phone);
   oneOf("contactMethod", allowed(F.step6.contactMethodOptions));
-  if (v.consent !== true) add(["consent"], E.consent);
 });
 
 /** Which top-level keys belong to which step (0-based). Virtual keys included. */
 export const STEP_FIELDS: string[][] = [
   ["fullName", "about", "city", "heardFrom"],
   ["purpose", "brandName", "audience", "launchPlan", "eventType", "eventTypeOther", "eventDate", "guestCount", "companyName", "corporateUse", "corporateUseOther", "recipientCount"],
-  ["notesPath", "knowsNotes", "likedNotes", "specificNotes", "dislikedNotes", "usesReferences", "references", "intensity", "wearTimes", "avoidIngredients"],
+  ["notesPath", "likedNotes", "specificNotes", "dislikedNotes", "references", "intensity", "wearTimes", "avoidIngredients"],
   ["bottles", "bottlesTotal", "packaging"],
   ["requiredBy", "flexibility"],
-  ["email", "phone", "contactMethod", "consent"],
+  ["email", "phone", "contactMethod", "marketing"],
   [],
 ];
 
@@ -228,8 +237,7 @@ export function validateStep(values: EnquiryValues, step: number): StepIssue[] {
 /** Clean, server-ready payload: drop fields that don't apply to the chosen purpose/path. */
 export function toSubmission(v: EnquiryValues) {
   const clean = { ...v, phone: normalisePkPhone(v.phone) ?? v.phone, email: v.email.trim() };
-  if (!v.knowsNotes) Object.assign(clean, { likedNotes: [], specificNotes: "", dislikedNotes: "" });
-  clean.references = v.usesReferences ? v.references.filter((r) => r.name.trim()) : [];
+  clean.references = v.references.filter((r) => r.name.trim());
   if (v.purpose !== "individual") Object.assign(clean, { brandName: "", audience: "", launchPlan: "" });
   if (v.purpose !== "event") Object.assign(clean, { eventType: "", eventTypeOther: "", eventDate: "", guestCount: "" });
   if (v.purpose !== "corporate")

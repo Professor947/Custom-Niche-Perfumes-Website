@@ -9,7 +9,7 @@ export function Header() {
         <Link
           href="/"
           aria-label={content.nav.home}
-          className="font-serif text-2xl font-medium tracking-wide text-ink"
+          className="font-serif text-xl font-medium tracking-wide whitespace-nowrap text-ink sm:text-2xl"
         >
           {site.brandName}
         </Link>
@@ -27,7 +27,7 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        <ButtonLink href="/start" className="min-h-11 px-4 text-xs sm:px-5">
+        <ButtonLink href="/start" className="min-h-11 shrink-0 px-3 text-[0.7rem] tracking-[0.06em] whitespace-nowrap sm:px-5 sm:text-xs">
           {content.nav.cta}
         </ButtonLink>
       </Container>

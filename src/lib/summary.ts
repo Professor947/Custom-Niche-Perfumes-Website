@@ -61,21 +61,13 @@ export function buildSummary(v: EnquiryValues): SummarySection[] {
     );
   }
 
-  const notesRows: SummaryRow[] = [];
-  if (v.knowsNotes) {
-    notesRows.push(
-      { label: F.step7.labels.notes, value: v.likedNotes.join(", ") },
-      { label: F.step3.specificNotes, value: v.specificNotes },
-      { label: F.step3.dislikedNotes, value: v.dislikedNotes },
-    );
-  }
-  if (v.usesReferences) {
-    const refs = v.references.filter((r) => r.name.trim());
-    notesRows.push({
-      label: F.step7.labels.references,
-      value: refs.map((r) => `${r.name} — ${r.liked}`).join("\n"),
-    });
-  }
+  const refs = v.references.filter((r) => r.name.trim());
+  const notesRows: SummaryRow[] = [
+    { label: F.step7.labels.notes, value: v.likedNotes.join(", ") },
+    { label: F.step3.specificNotes, value: v.specificNotes },
+    { label: F.step3.dislikedNotes, value: v.dislikedNotes },
+    { label: F.step7.labels.references, value: refs.map((r) => `${r.name} — ${r.liked}`).join("\n") },
+  ];
   notesRows.push(
     { label: F.step3.intensity, value: label(F.step3.intensityOptions, v.intensity) },
     { label: F.step3.wearTimes, value: labels(F.step3.wearTimeOptions, v.wearTimes) },
@@ -127,6 +119,7 @@ export function buildSummary(v: EnquiryValues): SummarySection[] {
         { label: F.step6.email, value: v.email },
         { label: F.step6.phone, value: normalisePkPhone(v.phone) ?? v.phone },
         { label: F.step6.contactMethod, value: label(F.step6.contactMethodOptions, v.contactMethod) },
+        { label: F.step7.labels.marketing, value: v.marketing ? F.step7.labels.yes : F.step7.labels.no },
       ],
     },
   ];
