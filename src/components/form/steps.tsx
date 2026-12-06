@@ -122,6 +122,12 @@ export function StepPurpose() {
 }
 
 /* ---------------- Step 3 ---------------- */
+/** Each note once in the form (e.g. Rose sits under Floral and Oud on the home page) — duplicate checkbox values would tick together. */
+const chipFamilies = (() => {
+  const seen = new Set<string>();
+  return content.families.map((f) => ({ ...f, notes: f.notes.filter((n) => !seen.has(n) && seen.add(n)) }));
+})();
+
 type NotesTab = "notes" | "references";
 
 export function StepNotes() {
@@ -191,7 +197,7 @@ export function StepNotes() {
       <div id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden={tab !== "notes"} className={`${stack} border-l-2 border-gold pl-5`}>
         <Group name="likedNotes" legend={s.familiesLegend} error={err("likedNotes")}>
           <div className="space-y-5">
-            {content.families.map((fam) => (
+            {chipFamilies.map((fam) => (
               <div key={fam.value}>
                 <p className="mb-2 text-xs font-medium tracking-[0.18em] text-gold-deep uppercase">{fam.name}</p>
                 <div className="flex flex-wrap gap-2">

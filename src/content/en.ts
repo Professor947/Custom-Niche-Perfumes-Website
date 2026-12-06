@@ -184,20 +184,23 @@ export const en = {
     familiesTitle: "Fragrance families",
   },
 
-  /** Families power both the home section and the form's note chips. */
+  /**
+   * Families power both the home section (first three notes shown) and the
+   * form's note chips (all notes; a note listed in two families appears once).
+   */
   families: [
-    { value: "citrus", name: "Citrus", body: "Bright and sparkling.", notes: ["Bergamot", "Lemon", "Orange blossom", "Grapefruit", "Mandarin"] },
-    { value: "floral", name: "Floral", body: "Soft, romantic, full.", notes: ["Rose", "Jasmine", "Motia", "Tuberose", "Iris", "Gul-e-daudi"] },
+    { value: "citrus", name: "Citrus", body: "Bright and sparkling.", notes: ["Bergamot", "Lemon", "Neroli", "Grapefruit", "Mandarin"] },
+    { value: "floral", name: "Floral", body: "Soft, romantic, full.", notes: ["Rose", "Motia", "Tuberose", "Orange blossom", "Iris", "Gul-e-daudi"] },
     { value: "woody", name: "Woody", body: "Dry, warm, grounded.", notes: ["Sandalwood", "Cedar", "Vetiver", "Patchouli"] },
-    { value: "oud", name: "Oud", body: "Deep, resinous, regal.", notes: ["Oud", "Smoked oud", "Rose oud"] },
-    { value: "amber", name: "Amber", body: "Golden and enveloping.", notes: ["Amber", "Labdanum", "Benzoin", "Tonka"] },
+    { value: "oud", name: "Oud", body: "Deep, resinous, regal.", notes: ["Assam oud", "Cambodian oud", "Rose", "Smoked oud"] },
+    { value: "amber", name: "Amber", body: "Golden and enveloping.", notes: ["Labdanum", "Benzoin", "Tonka"] },
     { value: "musk", name: "Musk", body: "Clean skin, soft warmth.", notes: ["White musk", "Skin musk", "Ambrette"] },
     { value: "spicy", name: "Spicy", body: "Warm or peppery heat.", notes: ["Saffron", "Cardamom", "Clove", "Pink pepper", "Cinnamon"] },
     { value: "gourmand", name: "Gourmand", body: "Edible and comforting.", notes: ["Vanilla", "Honey", "Coffee", "Caramel"] },
     { value: "aquatic", name: "Aquatic", body: "Fresh air and water.", notes: ["Sea salt", "Rain", "Marine accord"] },
-    { value: "green", name: "Green", body: "Leaves, stems, crushed herbs.", notes: ["Fig leaf", "Galbanum", "Mint", "Basil", "Green tea"] },
-    { value: "leather", name: "Leather", body: "Smooth or smoky suede.", notes: ["Suede", "Leather", "Birch tar"] },
-    { value: "incense", name: "Incense", body: "Smoke, temple, quiet.", notes: ["Frankincense", "Myrrh", "Oudh bakhoor"] },
+    { value: "green", name: "Green", body: "Leaves, stems, cut grass.", notes: ["Fig leaf", "Galbanum", "Violet leaf", "Green tea"] },
+    { value: "leather", name: "Leather", body: "Smooth or smoky suede.", notes: ["Suede", "Birch tar", "Cade"] },
+    { value: "incense", name: "Incense", body: "Smoke, temple, quiet.", notes: ["Frankincense", "Myrrh", "Bakhoor"] },
   ],
 
   bottles: {
