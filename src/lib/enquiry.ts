@@ -12,7 +12,7 @@ import { content, minLeadWeeks, site } from "@/content";
 
 const E = content.form.errors;
 
-export const PURPOSES = ["enthusiast", "event", "corporate", "individual"] as const;
+export const PURPOSES = ["event", "corporate", "individual"] as const;
 export type Purpose = (typeof PURPOSES)[number];
 
 export function isPurpose(v: unknown): v is Purpose {
@@ -30,8 +30,6 @@ export const enquiryBaseSchema = z.object({
   heardFrom: str,
   // Step 2
   purpose: str,
-  collectionSize: str,
-  enthusiastGoal: str,
   brandName: str,
   audience: str,
   launchPlan: str,
@@ -146,11 +144,6 @@ export const enquirySchema = enquiryBaseSchema.superRefine((v, ctx) => {
 
   // Step 2
   if (!isPurpose(v.purpose)) add(["purpose"], E.purpose);
-  if (v.purpose === "enthusiast") {
-    if (v.collectionSize && !allowed(F.step2.collectionSizeOptions).includes(v.collectionSize)) add(["collectionSize"], E.required);
-    req("enthusiastGoal");
-    maxLen("enthusiastGoal", 1000);
-  }
   if (v.purpose === "individual") {
     maxLen("brandName", 120);
     req("audience");
@@ -220,7 +213,7 @@ export const enquirySchema = enquiryBaseSchema.superRefine((v, ctx) => {
 /** Which top-level keys belong to which step (0-based). Virtual keys included. */
 export const STEP_FIELDS: string[][] = [
   ["fullName", "about", "city", "heardFrom"],
-  ["purpose", "collectionSize", "enthusiastGoal", "brandName", "audience", "launchPlan", "eventType", "eventTypeOther", "eventDate", "guestCount", "companyName", "corporateUse", "corporateUseOther", "recipientCount"],
+  ["purpose", "brandName", "audience", "launchPlan", "eventType", "eventTypeOther", "eventDate", "guestCount", "companyName", "corporateUse", "corporateUseOther", "recipientCount"],
   ["notesPath", "likedNotes", "specificNotes", "dislikedNotes", "references", "intensity", "wearTimes", "avoidIngredients"],
   ["bottles", "bottlesTotal", "packaging"],
   ["requiredBy", "flexibility"],
@@ -244,7 +237,6 @@ export function validateStep(values: EnquiryValues, step: number): StepIssue[] {
 export function toSubmission(v: EnquiryValues) {
   const clean = { ...v, phone: normalisePkPhone(v.phone) ?? v.phone, email: v.email.trim() };
   clean.references = v.references.filter((r) => r.name.trim());
-  if (v.purpose !== "enthusiast") Object.assign(clean, { collectionSize: "", enthusiastGoal: "" });
   if (v.purpose !== "individual") Object.assign(clean, { brandName: "", audience: "", launchPlan: "" });
   if (v.purpose !== "event") Object.assign(clean, { eventType: "", eventTypeOther: "", eventDate: "", guestCount: "" });
   if (v.purpose !== "corporate")

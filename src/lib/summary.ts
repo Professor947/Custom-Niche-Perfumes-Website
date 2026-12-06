@@ -20,7 +20,6 @@ export function purposeLabel(v: string): string {
 
 /** Short form for subjects and Calendly ("Event — Wedding — Mehndi"). */
 export function purposeShort(v: EnquiryValues): string {
-  if (v.purpose === "enthusiast") return "Enthusiast";
   if (v.purpose === "individual") return "Own brand";
   if (v.purpose === "event")
     return v.eventType === "other" && v.eventTypeOther
@@ -40,12 +39,7 @@ export function formatDate(iso: string): string {
 export function buildSummary(v: EnquiryValues): SummarySection[] {
   const S = F.step7.sections;
   const purposeRows: SummaryRow[] = [{ label: F.step2.purposeLegend, value: purposeLabel(v.purpose) }];
-  if (v.purpose === "enthusiast") {
-    purposeRows.push(
-      { label: F.step2.collectionSize, value: label(F.step2.collectionSizeOptions, v.collectionSize) },
-      { label: F.step2.enthusiastGoal, value: v.enthusiastGoal },
-    );
-  } else if (v.purpose === "individual") {
+  if (v.purpose === "individual") {
     purposeRows.push(
       { label: F.step2.brandName, value: v.brandName },
       { label: F.step2.audience, value: v.audience },
