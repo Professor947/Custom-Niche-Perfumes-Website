@@ -126,25 +126,31 @@ export const en = {
 
   whoItsFor: {
     eyebrow: "Who it's for",
-    title: "Made for a person, a moment, or a company.",
+    title: "Made for collectors, moments, companies and new brands.",
     cards: [
       {
-        purpose: "individual",
-        title: "Your own perfume brand",
-        body: "For individuals launching a signature line. We develop an original scent with you that you can put your own name on.",
-        cta: "Start a brand brief",
+        purpose: "enthusiast",
+        title: "Perfume enthusiasts",
+        body: "For people who live with fragrance — who've worn widely, keep a collection, and know exactly what moves them. Go beyond the shelf and shape a scent no one else owns.",
+        cta: "Enthusiast brief",
       },
       {
         purpose: "event",
         title: "Events",
         body: "Mehndi, baraat, walima, birthdays, anniversaries and proposals. A scent guests take home and remember the day by.",
-        cta: "Start an event brief",
+        cta: "Event brief",
       },
       {
         purpose: "corporate",
         title: "Corporate",
         body: "Onboarding kits, company event gifts and client gifting. A fragrance that says something about who you are.",
-        cta: "Start a corporate brief",
+        cta: "Corporate brief",
+      },
+      {
+        purpose: "individual",
+        title: "Your own perfume brand",
+        body: "For individuals launching a signature line. We develop an original scent with you that you can put your own name on.",
+        cta: "Brand brief",
       },
     ],
   },
@@ -309,10 +315,20 @@ export const en = {
       title: "What is the perfume for?",
       purposeLegend: "Purpose",
       purposes: [
-        { value: "individual", label: "Individual — creating a perfume brand", hint: "A signature scent to launch under your own name." },
+        { value: "enthusiast", label: "Perfume enthusiast — a scent for myself", hint: "For people with a deep love of fragrance and a well-travelled nose." },
         { value: "event", label: "Event", hint: "Weddings, birthdays, anniversaries, proposals." },
         { value: "corporate", label: "Corporate", hint: "Onboarding, event gifts, client gifting." },
+        { value: "individual", label: "Individual — creating a perfume brand", hint: "A signature scent to launch under your own name." },
       ],
+      collectionSize: "Roughly how many perfumes have you owned or worn regularly?",
+      collectionSizeOptions: [
+        { value: "under-10", label: "Fewer than 10" },
+        { value: "10-30", label: "10–30" },
+        { value: "30-100", label: "30–100" },
+        { value: "100-plus", label: "More than 100" },
+      ],
+      enthusiastGoal: "What would you like this perfume to be?",
+      enthusiastGoalPlaceholder: "e.g. the oud I've never found, a summer scent that lasts, something for evenings that feels like me",
       brandName: "Working brand name",
       audience: "Who is it for?",
       audiencePlaceholder: "Describe the people you imagine wearing it.",
@@ -460,7 +476,7 @@ export const en = {
       title: "Review your brief",
       intro: "Check everything looks right. You can edit any section.",
       sharingNotice: (email: string, phone: string) =>
-        `When you send this brief, a copy will be emailed to ${email}, and we'll contact you about it on WhatsApp at ${phone}.`,
+        `A copy will be emailed to ${email}, and sent on WhatsApp at ${phone}.`,
       edit: "Edit",
       empty: "—",
       sections: {

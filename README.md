@@ -133,7 +133,7 @@ src/
 ```
 
 - **Draft persistence:** answers and the current step are saved to `localStorage` on every change and restored on reload. The draft is cleared only after a successful submission.
-- **`?purpose=individual|event|corporate`** pre-selects step 2. The "Who it's for" cards link this way.
+- **`?purpose=enthusiast|event|corporate|individual`** pre-selects step 2. The "Who it's for" cards link this way.
 - **Revisiting answers:** the step list at the top is clickable for any step already reached, and once the client has seen the review, every step shows a "Back to review" button.
 - **Notes step:** "Notes I like" and "Perfumes I've enjoyed" are tabs. Both are kept and sent; at least one must be filled.
 - **Quantity check:** for events and corporate orders, the bottle total in step 4 must equal the guest / recipient number from step 2. Step 4 starts with that number filled in.
