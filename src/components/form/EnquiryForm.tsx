@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { FormProvider, useForm, type FieldPath } from "react-hook-form";
 import { content, whatsappLink } from "@/content";
-import { defaultValues, isPurpose, STEP_FIELDS, validateStep, type EnquiryValues } from "@/lib/enquiry";
+import { defaultValues, expectedBottles, isPurpose, STEP_FIELDS, toSubmission, totalBottles, validateStep, type EnquiryValues } from "@/lib/enquiry";
 import { purposeShort } from "@/lib/summary";
 import { buttonClass } from "../ui";
 import { fieldId } from "./fields";
@@ -17,7 +17,7 @@ const STORAGE_KEY = "bespoke-brief-draft-v1";
 const TOTAL = F.stepTitles.length;
 const REVIEW = TOTAL - 1;
 
-type Draft = { values: Partial<EnquiryValues>; step: number };
+type Draft = { values: Partial<EnquiryValues>; step: number; maxStep?: number };
 
 function loadDraft(): Draft | null {
   try {
@@ -52,6 +52,8 @@ export function EnquiryForm() {
   const { getValues, setValue, setError, clearErrors, reset, watch, handleSubmit } = methods;
 
   const [step, setStep] = useState(0);
+  const [maxStep, setMaxStep] = useState(0);
+  const [prefilledQty, setPrefilledQty] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   const [attempted, setAttempted] = useState<Set<number>>(() => new Set());
   const [prefilledDate, setPrefilledDate] = useState(false);
@@ -66,7 +68,9 @@ export function EnquiryForm() {
     const draft = loadDraft();
     if (draft) {
       reset({ ...defaultValues, ...draft.values, website: "" });
-      setStep(Math.min(Math.max(0, draft.step | 0), REVIEW));
+      const restored = Math.min(Math.max(0, draft.step | 0), REVIEW);
+      setStep(restored);
+      setMaxStep(Math.min(Math.max(restored, draft.maxStep ?? 0), REVIEW));
     }
     const p = params.get("purpose");
     if (isPurpose(p)) setValue("purpose", p);
@@ -77,10 +81,10 @@ export function EnquiryForm() {
   /* Persist on every change. */
   useEffect(() => {
     if (!ready || success) return;
-    saveDraft({ values: getValues(), step });
-    const sub = watch((values) => saveDraft({ values: values as Partial<EnquiryValues>, step: stepRef.current }));
+    saveDraft({ values: getValues(), step, maxStep });
+    const sub = watch((values) => saveDraft({ values: values as Partial<EnquiryValues>, step: stepRef.current, maxStep }));
     return () => sub.unsubscribe();
-  }, [ready, step, success, watch, getValues]);
+  }, [ready, step, maxStep, success, watch, getValues]);
 
   /** Validate a step and push issues into RHF errors. Returns true when valid. */
   const applyStep = useCallback(
@@ -115,6 +119,18 @@ export function EnquiryForm() {
   };
 
   const goTo = (next: number) => {
+    // Start the bottle quantity from the guest / recipient count given in step 2.
+    if (next === 3) {
+      const v = getValues();
+      const expected = expectedBottles(v);
+      const untouched = v.bottles.length === 1 && v.bottles[0].quantity === "1";
+      if (expected !== null && untouched && expected !== 1) {
+        setValue("bottles.0.quantity", String(expected));
+        setPrefilledQty(expected);
+      } else if (expected === null || totalBottles(v.bottles) !== expected) {
+        setPrefilledQty(null);
+      }
+    }
     // Prefill "required by" from the event date when arriving at the timeline step.
     if (next === 4) {
       const v = getValues();
@@ -124,6 +140,7 @@ export function EnquiryForm() {
       }
     }
     setStep(next);
+    setMaxStep((m) => Math.max(m, next));
     setStatus((s) => (s === "error" ? "idle" : s));
     requestAnimationFrame(() => {
       headingRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -141,6 +158,17 @@ export function EnquiryForm() {
   };
 
   const onBack = () => step > 0 && goTo(step - 1);
+
+  /** Jump to any step already reached. Going forward requires the current step to be valid. */
+  const jumpTo = (target: number) => {
+    if (target === step || target > maxStep) return;
+    if (target > step && !applyStep(step)) {
+      setAttempted((a) => new Set(a).add(step));
+      focusFirstError(step);
+      return;
+    }
+    goTo(target);
+  };
 
   const submit = async (values: EnquiryValues) => {
     // Re-check every step in case something was edited after review.
@@ -162,6 +190,7 @@ export function EnquiryForm() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       clearDraft();
       setSuccess({
+        brief: toSubmission(values),
         name: values.fullName.trim(),
         email: values.email.trim(),
         purpose: purposeShort(values),
@@ -179,7 +208,7 @@ export function EnquiryForm() {
     <StepAbout key="about" />,
     <StepPurpose key="purpose" />,
     <StepNotes key="notes" />,
-    <StepQuantity key="qty" />,
+    <StepQuantity key="qty" onEdit={goTo} prefilledQty={prefilledQty} />,
     <StepTimeline key="time" prefilled={prefilledDate} />,
     <StepContact key="contact" />,
     <StepReview key="review" onEdit={goTo} />,
@@ -190,7 +219,7 @@ export function EnquiryForm() {
   return (
     <FormProvider {...methods}>
       <div ref={headingRef} className="scroll-mt-24">
-        <Progress current={step} />
+        <Progress current={step} maxStep={maxStep} onJump={jumpTo} />
       </div>
 
       <form
@@ -243,9 +272,16 @@ export function EnquiryForm() {
             <span />
           )}
           {step < REVIEW ? (
-            <button type="submit" className={buttonClass("primary", "min-w-36")}>
-              {F.next} →
-            </button>
+            <div className="flex flex-wrap justify-end gap-3">
+              {maxStep === REVIEW && step < REVIEW - 1 && (
+                <button type="button" onClick={() => jumpTo(REVIEW)} className={buttonClass("secondary")}>
+                  {F.backToReview}
+                </button>
+              )}
+              <button type="submit" className={buttonClass("primary", "min-w-36")}>
+                {F.next} →
+              </button>
+            </div>
           ) : (
             status !== "error" && (
               <button type="submit" disabled={status === "submitting"} aria-busy={status === "submitting"} className={buttonClass("primary", "min-w-36 disabled:opacity-60")}>

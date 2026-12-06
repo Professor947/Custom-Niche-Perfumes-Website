@@ -9,7 +9,7 @@ import { site } from "./site";
 
 const brand = site.brandName;
 const city = site.city;
-const weeks = site.minLeadTimeWeeks;
+const leadTimeSummary = "from 1 week for up to 5 bottles, to 4 weeks for up to 50. Larger orders are scheduled with you.";
 
 export const en = {
   meta: {
@@ -43,7 +43,7 @@ export const en = {
   },
 
   hero: {
-    eyebrow: `Perfume atelier · ${city}`,
+    eyebrow: `Bespoke perfumery · ${city}`,
     title: "Your perfume, created with you.",
     subtitle:
       "Choose the notes. Smell the drafts. Pick the bottle and the box. We compose an original fragrance around your story — one that has never existed before.",
@@ -99,7 +99,7 @@ export const en = {
   howItWorks: {
     eyebrow: "How it works",
     title: "Five steps from idea to bottle.",
-    leadTime: `Typical lead time: ${weeks}+ weeks from brief to delivery.`,
+    leadTime: `Minimum lead time: ${leadTimeSummary}`,
     steps: [
       {
         title: "Share your brief",
@@ -220,7 +220,7 @@ export const en = {
       },
       {
         q: "How long does it take?",
-        a: `Typically ${weeks} weeks or more from brief to delivery. Development depends on how many sample rounds you'd like, and bottles and packaging can add time for larger orders. If you have a fixed date, tell us in the brief and we'll plan around it.`,
+        a: `It depends on the size of the order. The minimum is 1 week for up to 5 bottles, 2 weeks for up to 10, 3 weeks for up to 20 and 4 weeks for up to 50. For more than 50 bottles, we agree the timeline together. Extra sample rounds can add time. If you have a fixed date, tell us in the brief and we'll plan around it.`,
       },
       {
         q: "What's the minimum order?",
@@ -235,7 +235,7 @@ export const en = {
       },
       {
         q: "Do you deliver across Pakistan?",
-        a: `Yes. We're based in ${city} and deliver nationwide through trusted couriers. For local clients, collection from the atelier is also possible.`,
+        a: `Yes. We're based in ${city} and deliver nationwide through trusted couriers. For local clients, collection from our studio is also possible.`,
       },
       {
         q: "How does pricing work?",
@@ -257,7 +257,7 @@ export const en = {
     emailLabel: "Email",
     whatsappLabel: "WhatsApp",
     instagramLabel: "Instagram",
-    locationLabel: "Atelier",
+    locationLabel: "Based in",
     location: `${city}, ${site.country}`,
     rights: `© ${new Date().getFullYear()} ${brand}. All perfumes are original compositions.`,
   },
@@ -282,6 +282,8 @@ export const en = {
       "Review",
     ],
     errorSummary: "Please check the highlighted fields.",
+    goToStep: (n: number, title: string) => `Go to step ${n}: ${title}`,
+    backToReview: "Back to review",
 
     step1: {
       title: "Tell us about yourself",
@@ -333,7 +335,7 @@ export const en = {
       ],
       eventTypeOther: "Tell us about the event",
       eventDate: "Event date",
-      guestCount: "Approx. number of guests / recipients",
+      guestCount: "Number of guests / recipients (bottles needed)",
       companyName: "Company name",
       corporateUse: "What is it for?",
       corporateUseOptions: [
@@ -343,16 +345,18 @@ export const en = {
         { value: "other", label: "Other" },
       ],
       corporateUseOther: "Tell us more",
-      recipientCount: "Number of recipients",
+      recipientCount: "Number of recipients (bottles needed)",
       selectPlaceholder: "Choose one",
     },
 
     step3: {
       title: "Your taste in scent",
-      intro: "Choose one path or both. There are no wrong answers.",
-      knowsNotesToggle: "I know the notes I like",
-      referencesToggle: "Perfumes I've enjoyed",
-      pathRequired: "Pick some notes or tell us about a perfume you've enjoyed.",
+      intro: "Fill in either section, or both. Switch between them with the tabs — what you enter in each is kept.",
+      notesTab: "Notes I like",
+      referencesTab: "Perfumes I've enjoyed",
+      notesTabCount: (n: number) => (n ? `${n} chosen` : "Not filled yet"),
+      referencesTabCount: (n: number) => (n ? `${n} added` : "Not filled yet"),
+      pathRequired: "Please fill in at least one section: choose some notes, or tell us about a perfume you've enjoyed.",
       familiesLegend: "Notes you're drawn to",
       specificNotes: "Any specific notes?",
       specificNotesPlaceholder: "e.g. Taif rose, smoky oud, fresh motia",
@@ -401,8 +405,14 @@ export const en = {
       removeRow: "Remove",
       rowLabel: (n: number) => `Size ${n}`,
       total: (n: number) => `Total: ${n} ${n === 1 ? "bottle" : "bottles"}`,
+      totalOf: (expected: number) => `${expected} needed (from step 2)`,
       minOrder: (min: number) =>
         `Our minimum order is ${min} bottles. If you need fewer, mention it in the consultation — we'll see what's possible.`,
+      prefilledFromPurpose: (n: number) => `We've started with ${n} bottles, the number you gave in step 2. Split it across sizes if you like.`,
+      mismatch: (total: number, expected: number, who: string) =>
+        `Your bottles add up to ${total}, but in step 2 you said ${expected} ${who}. The two numbers need to match — adjust the quantities here, or change the number in step 2.`,
+      mismatchWho: { event: "guests / recipients", corporate: "recipients" },
+      editPurpose: "Change the number in step 2",
       packagingLegend: "Packaging you're interested in",
       packagingOptions: [
         { value: "custom-bottle", label: "Custom bottle" },
@@ -423,8 +433,13 @@ export const en = {
         { value: "1-week", label: "± 1 week" },
         { value: "flexible", label: "Flexible" },
       ],
+      leadTimeNotice: (bottles: number, w: number) =>
+        `For ${bottles} ${bottles === 1 ? "bottle" : "bottles"}, the minimum lead time is ${w} ${w === 1 ? "week" : "weeks"}.`,
+      leadTimeAgreed: (bottles: number) =>
+        `For ${bottles} bottles (over 50), we'll agree the timeline with you during the consultation.`,
       rushWarning: (w: number) =>
-        `This is sooner than our usual ${w}-week lead time. We'll still try — but a rushed timeline may limit sample rounds, bottle and packaging options.`,
+        `This date is less than ${w} ${w === 1 ? "week" : "weeks"} away. We'll do our best, but a rushed timeline may limit sample rounds, bottle and packaging options — we'll confirm what's possible on the call.`,
+      leadTimeTable: "Minimum lead times: up to 5 bottles — 1 week · up to 10 — 2 weeks · up to 20 — 3 weeks · up to 50 — 4 weeks · over 50 — agreed together.",
     },
 
     step6: {
@@ -438,12 +453,15 @@ export const en = {
         { value: "call", label: "Call" },
         { value: "email", label: "Email" },
       ],
-      consent: `I'm happy for ${brand} to contact me about this brief.`,
+      marketing: `Send me news from ${brand} — new launches, offers and fragrance stories.`,
+      marketingHint: "Optional. We'll only use this for occasional updates, and you can unsubscribe at any time.",
     },
 
     step7: {
       title: "Review your brief",
       intro: "Check everything looks right. You can edit any section.",
+      sharingNotice: (email: string, phone: string) =>
+        `When you send this brief, a copy will be emailed to ${email}, and we'll contact you about it on WhatsApp at ${phone}.`,
       edit: "Edit",
       empty: "—",
       sections: {
@@ -457,6 +475,9 @@ export const en = {
       labels: {
         notes: "Notes chosen",
         references: "Perfumes enjoyed",
+        marketing: "Marketing updates",
+        yes: "Yes",
+        no: "No",
       },
       submitError:
         "We couldn't send your brief just now. Your answers are safe on this device — please try again, or message us on WhatsApp.",
@@ -471,8 +492,7 @@ export const en = {
       purpose: "Please choose what the perfume is for.",
       email: "Please enter a valid email address.",
       phone: "Enter a Pakistani mobile number: 03XXXXXXXXX or +923XXXXXXXXX.",
-      consent: "Please confirm we may contact you.",
-      quantity: "Enter a whole number of 1 or more.",
+            quantity: "Enter a whole number of 1 or more.",
       number: "Enter a whole number.",
       date: "Please choose a date.",
       pastDate: "Please choose a date in the future.",
@@ -489,6 +509,7 @@ export const en = {
       whatsapp: "Prefer WhatsApp? Message us",
       backHome: "Back to home",
       calendlyTitle: "Book your consultation",
+      viewBrief: "View the brief you sent",
     },
   },
 
@@ -502,6 +523,7 @@ export const en = {
       "If you haven't yet, please book your consultation using the link below. If you'd rather talk on WhatsApp, simply reply or message us.",
     ],
     clientBook: "Book your consultation",
+    clientCopyHeading: "A copy of your brief",
     clientSignoff: `Warmly,\n${brand}`,
   },
 };

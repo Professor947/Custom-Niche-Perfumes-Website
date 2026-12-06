@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { get, useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { content, site } from "@/content";
-import { isRushed, todayISO, totalBottles, type EnquiryValues } from "@/lib/enquiry";
+import { content, minLeadWeeks, site } from "@/content";
+import { expectedBottles, isRushed, normalisePkPhone, todayISO, totalBottles, type EnquiryValues } from "@/lib/enquiry";
 import { buildSummary } from "@/lib/summary";
 import { Checkbox, Choice, ErrorText, Field, Group, Select, TextArea, TextInput } from "./fields";
 
@@ -121,77 +122,133 @@ export function StepPurpose() {
 }
 
 /* ---------------- Step 3 ---------------- */
+type NotesTab = "notes" | "references";
+
 export function StepNotes() {
   const { register, control } = useFormContext<EnquiryValues>();
   const err = useErr();
-  const [knowsNotes, usesReferences] = useWatch({ control, name: ["knowsNotes", "usesReferences"] });
+  const [tab, setTab] = useState<NotesTab>("notes");
+  const [likedNotes, specificNotes, references] = useWatch({ control, name: ["likedNotes", "specificNotes", "references"] });
   const refs = useFieldArray({ control, name: "references" });
   const s = F.step3;
+
+  const notesCount = (likedNotes?.length ?? 0) + (specificNotes?.trim() ? 1 : 0);
+  const refsCount = (references ?? []).filter((r) => r.name.trim()).length;
+  const refErrors = refs.fields.some((_, i) => err(`references.${i}.name`) || err(`references.${i}.liked`));
+
+  const tabs: { id: NotesTab; label: string; count: string; filled: boolean; hasError: boolean }[] = [
+    { id: "notes", label: s.notesTab, count: s.notesTabCount(notesCount), filled: notesCount > 0, hasError: false },
+    { id: "references", label: s.referencesTab, count: s.referencesTabCount(refsCount), filled: refsCount > 0, hasError: refErrors },
+  ];
+
+  // If the perfumes section has errors, show it so the client can see what to fix.
+  useEffect(() => {
+    if (refErrors) setTab("references");
+  }, [refErrors]);
+
+  const onTabKey = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const next = tab === "notes" ? "references" : "notes";
+    setTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  };
 
   return (
     <div className={stack}>
       <p className="text-stone">{s.intro}</p>
-      <div id="f-notesPath" tabIndex={-1} className="grid gap-3 focus:outline-none sm:grid-cols-2">
-        <Choice type="checkbox" variant="card" label={s.knowsNotesToggle} {...register("knowsNotes")} />
-        <Choice type="checkbox" variant="card" label={s.referencesToggle} {...register("usesReferences")} />
+
+      <div>
+        <div id="f-notesPath" role="tablist" aria-label={F.stepTitles[2]} tabIndex={-1} className="grid grid-cols-2 gap-2 focus:outline-none" onKeyDown={onTabKey}>
+          {tabs.map((t) => {
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                id={`tab-${t.id}`}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-controls={`panel-${t.id}`}
+                tabIndex={active ? 0 : -1}
+                onClick={() => setTab(t.id)}
+                className={`flex min-h-16 flex-col justify-center border px-4 py-3 text-left transition-colors ${
+                  active ? "border-ink bg-ink text-ivory" : "border-line bg-paper text-ink hover:border-ink"
+                }`}
+              >
+                <span className="font-medium">{t.label}</span>
+                <span className={`mt-1 flex items-center gap-1.5 text-sm ${active ? "text-ivory/75" : t.hasError ? "text-error" : "text-stone"}`}>
+                  {t.filled && <span aria-hidden="true">✓</span>}
+                  {t.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <ErrorText name="notesPath" message={err("notesPath")} />
       </div>
-      <ErrorText name="notesPath" message={err("notesPath")} />
 
-      {knowsNotes && (
-        <div className={`${stack} border-l-2 border-gold pl-5`}>
-          <Group name="likedNotes" legend={s.familiesLegend} error={err("likedNotes")}>
-            <div className="space-y-5">
-              {content.families.map((fam) => (
-                <div key={fam.value}>
-                  <p className="mb-2 text-xs font-medium tracking-[0.18em] text-gold-deep uppercase">{fam.name}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {fam.notes.map((note) => (
-                      <Choice key={note} type="checkbox" value={note} label={note} {...register("likedNotes")} />
-                    ))}
-                  </div>
+      <div id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden={tab !== "notes"} className={`${stack} border-l-2 border-gold pl-5`}>
+        <Group name="likedNotes" legend={s.familiesLegend} error={err("likedNotes")}>
+          <div className="space-y-5">
+            {content.families.map((fam) => (
+              <div key={fam.value}>
+                <p className="mb-2 text-xs font-medium tracking-[0.18em] text-gold-deep uppercase">{fam.name}</p>
+                <div className="flex flex-wrap gap-2">
+                  {fam.notes.map((note) => (
+                    <Choice key={note} type="checkbox" value={note} label={note} {...register("likedNotes")} />
+                  ))}
                 </div>
-              ))}
-            </div>
-          </Group>
-          <Field name="specificNotes" label={s.specificNotes} optional error={err("specificNotes")}>
-            <TextInput placeholder={s.specificNotesPlaceholder} error={err("specificNotes")} {...register("specificNotes")} />
-          </Field>
-          <Field name="dislikedNotes" label={s.dislikedNotes} optional error={err("dislikedNotes")}>
-            <TextInput placeholder={s.dislikedNotesPlaceholder} error={err("dislikedNotes")} {...register("dislikedNotes")} />
-          </Field>
-        </div>
-      )}
+              </div>
+            ))}
+          </div>
+        </Group>
+        <Field name="specificNotes" label={s.specificNotes} optional error={err("specificNotes")}>
+          <TextInput placeholder={s.specificNotesPlaceholder} error={err("specificNotes")} {...register("specificNotes")} />
+        </Field>
+        <Field name="dislikedNotes" label={s.dislikedNotes} optional error={err("dislikedNotes")}>
+          <TextInput placeholder={s.dislikedNotesPlaceholder} error={err("dislikedNotes")} {...register("dislikedNotes")} />
+        </Field>
+        <button
+          type="button"
+          onClick={() => {
+            setTab("references");
+            requestAnimationFrame(() => document.getElementById("tab-references")?.scrollIntoView({ block: "center", behavior: "smooth" }));
+          }}
+          className="min-h-11 text-sm text-gold-deep underline underline-offset-4 hover:text-ink"
+        >
+          {s.referencesTab} →
+        </button>
+      </div>
 
-      {usesReferences && (
-        <div className={`${stack} border-l-2 border-gold pl-5`}>
-          <p className="font-serif text-lg font-medium text-ink italic">{s.referencesHelper}</p>
-          {refs.fields.map((f, i) => (
-            <fieldset key={f.id} className="space-y-4 border border-line bg-paper/60 p-4">
-              <legend className="px-1 text-xs font-medium tracking-[0.18em] text-stone uppercase">{s.referenceLabel(i + 1)}</legend>
-              <Field name={`references.${i}.name`} label={s.referenceName} error={err(`references.${i}.name`)}>
-                <TextInput error={err(`references.${i}.name`)} {...register(`references.${i}.name`)} />
-              </Field>
-              <Field name={`references.${i}.liked`} label={s.referenceLiked} error={err(`references.${i}.liked`)}>
-                <TextArea rows={2} placeholder={s.referenceLikedPlaceholder} error={err(`references.${i}.liked`)} {...register(`references.${i}.liked`)} />
-              </Field>
-              {refs.fields.length > 1 && (
-                <button type="button" onClick={() => refs.remove(i)} className="min-h-11 text-sm text-stone underline underline-offset-4 hover:text-ink">
-                  {s.removeReference}
-                </button>
-              )}
-            </fieldset>
-          ))}
-          {refs.fields.length < 5 && (
-            <button
-              type="button"
-              onClick={() => refs.append({ name: "", liked: "" })}
-              className="min-h-12 border border-dashed border-ink/50 px-5 text-sm tracking-wide hover:border-ink"
-            >
-              + {s.addReference}
-            </button>
-          )}
-        </div>
-      )}
+      <div id="panel-references" role="tabpanel" aria-labelledby="tab-references" hidden={tab !== "references"} className={`${stack} border-l-2 border-gold pl-5`}>
+        <p className="font-serif text-lg font-medium text-ink italic">{s.referencesHelper}</p>
+        {refs.fields.map((f, i) => (
+          <fieldset key={f.id} className="space-y-4 border border-line bg-paper/60 p-4">
+            <legend className="px-1 text-xs font-medium tracking-[0.18em] text-stone uppercase">{s.referenceLabel(i + 1)}</legend>
+            <Field name={`references.${i}.name`} label={s.referenceName} error={err(`references.${i}.name`)}>
+              <TextInput error={err(`references.${i}.name`)} {...register(`references.${i}.name`)} />
+            </Field>
+            <Field name={`references.${i}.liked`} label={s.referenceLiked} error={err(`references.${i}.liked`)}>
+              <TextArea rows={2} placeholder={s.referenceLikedPlaceholder} error={err(`references.${i}.liked`)} {...register(`references.${i}.liked`)} />
+            </Field>
+            {refs.fields.length > 1 && (
+              <button type="button" onClick={() => refs.remove(i)} className="min-h-11 text-sm text-stone underline underline-offset-4 hover:text-ink">
+                {s.removeReference}
+              </button>
+            )}
+          </fieldset>
+        ))}
+        {refs.fields.length < 5 && (
+          <button
+            type="button"
+            onClick={() => refs.append({ name: "", liked: "" })}
+            className="min-h-12 border border-dashed border-ink/50 px-5 text-sm tracking-wide hover:border-ink"
+          >
+            + {s.addReference}
+          </button>
+        )}
+      </div>
 
       <Group name="intensity" legend={s.intensity} error={err("intensity")}>
         <div className="grid grid-cols-3 gap-2">
@@ -217,12 +274,15 @@ export function StepNotes() {
 }
 
 /* ---------------- Step 4 ---------------- */
-export function StepQuantity() {
+export function StepQuantity({ onEdit, prefilledQty }: { onEdit: (step: number) => void; prefilledQty: number | null }) {
   const { register, control } = useFormContext<EnquiryValues>();
   const err = useErr();
   const rows = useFieldArray({ control, name: "bottles" });
   const bottles = useWatch({ control, name: "bottles" }) ?? [];
+  const [purpose, guestCount, recipientCount] = useWatch({ control, name: ["purpose", "guestCount", "recipientCount"] });
+  const expected = expectedBottles({ purpose, guestCount, recipientCount });
   const total = totalBottles(bottles);
+  const matches = expected === null || total === expected;
   const s = F.step4;
   const belowMin = site.minOrderQty > 0 && total < site.minOrderQty;
 
@@ -230,6 +290,7 @@ export function StepQuantity() {
     <div className={stack}>
       <fieldset id="f-bottlesTotal" tabIndex={-1} className="space-y-4 focus:outline-none">
         <legend className="mb-3 text-sm font-medium">{s.bottlesLegend}</legend>
+        {prefilledQty !== null && <p className="-mt-1 text-sm text-stone">{s.prefilledFromPurpose(prefilledQty)}</p>}
         {rows.fields.map((f, i) => (
           <div key={f.id} className="border border-line bg-paper/60 p-4">
             <p className="mb-3 text-xs font-medium tracking-[0.18em] text-stone uppercase">{s.rowLabel(i + 1)}</p>
@@ -262,11 +323,22 @@ export function StepQuantity() {
         >
           + {s.addRow}
         </button>
-        <p className="border-t border-line pt-4 font-serif text-2xl" aria-live="polite">
+        <p className="flex flex-wrap items-baseline gap-x-3 border-t border-line pt-4 font-serif text-2xl" aria-live="polite">
           {s.total(total)}
+          {expected !== null && (
+            <span className={`font-sans text-sm ${matches ? "text-success" : "text-error"}`}>
+              {matches ? "✓ " : ""}
+              {s.totalOf(expected)}
+            </span>
+          )}
         </p>
         {belowMin && !err("bottlesTotal") && <p className="text-sm text-stone">{s.minOrder(site.minOrderQty)}</p>}
         <ErrorText name="bottlesTotal" message={err("bottlesTotal")} />
+        {err("bottlesTotal") && expected !== null && (
+          <button type="button" onClick={() => onEdit(1)} className="min-h-11 text-sm text-gold-deep underline underline-offset-4 hover:text-ink">
+            {s.editPurpose}
+          </button>
+        )}
       </fieldset>
 
       <Group name="packaging" legend={s.packagingLegend} error={err("packaging")}>
@@ -284,16 +356,22 @@ export function StepQuantity() {
 export function StepTimeline({ prefilled }: { prefilled: boolean }) {
   const { register, control } = useFormContext<EnquiryValues>();
   const err = useErr();
-  const requiredBy = useWatch({ control, name: "requiredBy" });
+  const [requiredBy, bottles] = useWatch({ control, name: ["requiredBy", "bottles"] });
+  const total = totalBottles(bottles ?? []);
+  const minWeeks = minLeadWeeks(total);
   const s = F.step5;
   return (
     <div className={stack}>
+      <p role="status" className="border-l-2 border-gold bg-paper px-4 py-3 text-sm leading-relaxed text-ink">
+        {minWeeks === null ? s.leadTimeAgreed(total) : s.leadTimeNotice(total, minWeeks)}
+        <span className="mt-1 block text-stone">{s.leadTimeTable}</span>
+      </p>
       <Field name="requiredBy" label={s.requiredBy} hint={prefilled ? s.prefilledHint : undefined} error={err("requiredBy")}>
         <TextInput type="date" min={todayISO()} hasHint={prefilled} error={err("requiredBy")} {...register("requiredBy")} />
       </Field>
-      {requiredBy && requiredBy >= todayISO() && isRushed(requiredBy) && (
-        <p role="status" className="border-l-2 border-gold bg-sand/70 px-4 py-3 text-sm leading-relaxed text-ink">
-          {s.rushWarning(site.minLeadTimeWeeks)}
+      {requiredBy && requiredBy >= todayISO() && minWeeks !== null && isRushed(requiredBy, total) && (
+        <p role="alert" className="border-l-2 border-error bg-sand/70 px-4 py-3 text-sm leading-relaxed text-ink">
+          {s.rushWarning(minWeeks)}
         </p>
       )}
       <Group name="flexibility" legend={s.flexibility} error={err("flexibility")}>
@@ -327,7 +405,10 @@ export function StepContact() {
           ))}
         </div>
       </Group>
-      <Checkbox label={s.consent} error={err("consent")} {...register("consent")} />
+      <div>
+        <Checkbox label={s.marketing} {...register("marketing")} />
+        <p className="ml-9 text-sm text-stone">{s.marketingHint}</p>
+      </div>
     </div>
   );
 }
@@ -365,6 +446,9 @@ export function StepReview({ onEdit }: { onEdit: (step: number) => void }) {
           </dl>
         </section>
       ))}
+      <p className="border-l-2 border-gold bg-sand/60 px-5 py-4 leading-relaxed text-ink">
+        {s.sharingNotice(values.email?.trim() ?? "", normalisePkPhone(values.phone ?? "") ?? values.phone ?? "")}
+      </p>
     </div>
   );
 }

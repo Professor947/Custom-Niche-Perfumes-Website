@@ -6,10 +6,12 @@ import { useEffect, useRef } from "react";
 import { content, whatsappLink } from "@/content";
 import { buttonClass, Ornament } from "../ui";
 import { calendlyUrl, type CalendlyPrefill } from "@/lib/calendly";
+import type { Submission } from "@/lib/enquiry";
+import { buildSummary } from "@/lib/summary";
 
 const S = content.form.success;
 
-export type SuccessInfo = CalendlyPrefill;
+export type SuccessInfo = CalendlyPrefill & { brief: Submission };
 
 declare global {
   interface Window {
@@ -54,6 +56,24 @@ export function Success({ info }: { info: SuccessInfo }) {
           {S.whatsapp}
         </a>
       </div>
+      <details className="mt-10 border border-line bg-paper/60">
+        <summary className="cursor-pointer px-5 py-4 font-serif text-xl font-medium">{S.viewBrief}</summary>
+        <div className="divide-y divide-line/70 border-t border-line">
+          {buildSummary(info.brief).map((sec) => (
+            <div key={sec.key} className="px-5 py-4">
+              <h3 className="mb-2 text-xs font-medium tracking-[0.2em] text-gold-deep uppercase">{sec.title}</h3>
+              <dl className="space-y-2">
+                {sec.rows.map((r) => (
+                  <div key={r.label} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                    <dt className="text-sm text-stone">{r.label}</dt>
+                    <dd className="break-words whitespace-pre-line">{r.value?.trim() || "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </details>
       <Link href="/" className="mt-8 inline-block text-sm text-stone underline underline-offset-4 hover:text-ink">
         {S.backHome}
       </Link>
