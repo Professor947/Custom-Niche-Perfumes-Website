@@ -405,7 +405,8 @@ export const en = {
       removeRow: "Remove",
       rowLabel: (n: number) => `Size ${n}`,
       total: (n: number) => `Total: ${n} ${n === 1 ? "bottle" : "bottles"}`,
-      totalOf: (expected: number) => `${expected} needed (from step 2)`,
+      shortBy: (n: number) => `${n} fewer than needed`,
+      overBy: (n: number) => `${n} more than needed`,
       minOrder: (min: number) =>
         `Our minimum order is ${min} bottles. If you need fewer, mention it in the consultation — we'll see what's possible.`,
       prefilledFromPurpose: (n: number) => `We've started with ${n} bottles, the number you gave in step 2. Split it across sizes if you like.`,
@@ -453,8 +454,6 @@ export const en = {
         { value: "call", label: "Call" },
         { value: "email", label: "Email" },
       ],
-      marketing: `Send me news from ${brand} — new launches, offers and fragrance stories.`,
-      marketingHint: "Optional. We'll only use this for occasional updates, and you can unsubscribe at any time.",
     },
 
     step7: {
@@ -475,9 +474,6 @@ export const en = {
       labels: {
         notes: "Notes chosen",
         references: "Perfumes enjoyed",
-        marketing: "Marketing updates",
-        yes: "Yes",
-        no: "No",
       },
       submitError:
         "We couldn't send your brief just now. Your answers are safe on this device — please try again, or message us on WhatsApp.",

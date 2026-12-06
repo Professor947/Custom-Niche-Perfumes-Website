@@ -5,7 +5,7 @@ import { get, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { content, minLeadWeeks, site } from "@/content";
 import { expectedBottles, isRushed, normalisePkPhone, todayISO, totalBottles, type EnquiryValues } from "@/lib/enquiry";
 import { buildSummary } from "@/lib/summary";
-import { Checkbox, Choice, ErrorText, Field, Group, Select, TextArea, TextInput } from "./fields";
+import { Choice, ErrorText, Field, Group, Select, TextArea, TextInput } from "./fields";
 
 const F = content.form;
 
@@ -325,10 +325,9 @@ export function StepQuantity({ onEdit, prefilledQty }: { onEdit: (step: number) 
         </button>
         <p className="flex flex-wrap items-baseline gap-x-3 border-t border-line pt-4 font-serif text-2xl" aria-live="polite">
           {s.total(total)}
-          {expected !== null && (
-            <span className={`font-sans text-sm ${matches ? "text-success" : "text-error"}`}>
-              {matches ? "✓ " : ""}
-              {s.totalOf(expected)}
+          {expected !== null && !matches && (
+            <span className="font-sans text-sm text-error">
+              {total < expected ? s.shortBy(expected - total) : s.overBy(total - expected)}
             </span>
           )}
         </p>
@@ -405,10 +404,6 @@ export function StepContact() {
           ))}
         </div>
       </Group>
-      <div>
-        <Checkbox label={s.marketing} {...register("marketing")} />
-        <p className="ml-9 text-sm text-stone">{s.marketingHint}</p>
-      </div>
     </div>
   );
 }

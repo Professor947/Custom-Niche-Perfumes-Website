@@ -138,7 +138,6 @@ src/
 - **Notes step:** "Notes I like" and "Perfumes I've enjoyed" are tabs. Both are kept and sent; at least one must be filled.
 - **Quantity check:** for events and corporate orders, the bottle total in step 4 must equal the guest / recipient number from step 2. Step 4 starts with that number filled in.
 - **Lead time:** step 5 shows the minimum for the order size (≤5 bottles: 1 week, ≤10: 2, ≤20: 3, ≤50: 4, over 50: agreed together) and warns, without blocking, if the date is sooner.
-- **Marketing opt-in:** step 6 has an optional, unticked checkbox for news and offers; the answer appears in the owner email.
 - **Client copy:** the confirmation email includes a full copy of the brief, and the thank-you page lets the client view what they sent.
 - **Spam:** a hidden honeypot field (bots that fill it get a fake success), plus an in-memory limit of 5 submissions per IP per 10 minutes. The limit is per server instance; for heavier traffic, use a shared store such as Upstash Redis.
 - **Phone numbers:** `03XXXXXXXXX`, `923XXXXXXXXX` and `+923XXXXXXXXX` (spaces and dashes allowed) are accepted and stored as `+923XXXXXXXXX`.
