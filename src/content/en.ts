@@ -297,6 +297,9 @@ export const en = {
     errorSummary: "Please check the highlighted fields.",
     goToStep: (n: number, title: string) => `Go to step ${n}: ${title}`,
     backToReview: "Back to review",
+    restoredNotice: "Welcome back — we've kept the answers you entered earlier on this device.",
+    startOver: "Start a new brief",
+    startOverConfirm: "Clear your saved answers and start a new brief?",
 
     step1: {
       title: "Tell us about yourself",
