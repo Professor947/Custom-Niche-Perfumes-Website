@@ -119,7 +119,6 @@ export function buildSummary(v: EnquiryValues): SummarySection[] {
         { label: F.step6.email, value: v.email },
         { label: F.step6.phone, value: normalisePkPhone(v.phone) ?? v.phone },
         { label: F.step6.contactMethod, value: label(F.step6.contactMethodOptions, v.contactMethod) },
-        { label: F.step7.labels.marketing, value: v.marketing ? F.step7.labels.yes : F.step7.labels.no },
       ],
     },
   ];

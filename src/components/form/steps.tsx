@@ -5,7 +5,7 @@ import { get, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { content, minLeadWeeks, site } from "@/content";
 import { expectedBottles, isRushed, normalisePkPhone, todayISO, totalBottles, type EnquiryValues } from "@/lib/enquiry";
 import { buildSummary } from "@/lib/summary";
-import { Checkbox, Choice, ErrorText, Field, Group, Select, TextArea, TextInput } from "./fields";
+import { Choice, ErrorText, Field, Group, Select, TextArea, TextInput } from "./fields";
 
 const F = content.form;
 
@@ -404,10 +404,6 @@ export function StepContact() {
           ))}
         </div>
       </Group>
-      <div>
-        <Checkbox label={s.marketing} {...register("marketing")} />
-        <p className="ml-9 text-sm text-stone">{s.marketingHint}</p>
-      </div>
     </div>
   );
 }

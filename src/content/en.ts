@@ -454,8 +454,6 @@ export const en = {
         { value: "call", label: "Call" },
         { value: "email", label: "Email" },
       ],
-      marketing: `Send me news from ${brand} — new launches, offers and fragrance stories.`,
-      marketingHint: "Optional. We'll only use this for occasional updates, and you can unsubscribe at any time.",
     },
 
     step7: {
@@ -476,9 +474,6 @@ export const en = {
       labels: {
         notes: "Notes chosen",
         references: "Perfumes enjoyed",
-        marketing: "Marketing updates",
-        yes: "Yes",
-        no: "No",
       },
       submitError:
         "We couldn't send your brief just now. Your answers are safe on this device — please try again, or message us on WhatsApp.",

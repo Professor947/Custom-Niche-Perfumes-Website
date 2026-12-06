@@ -59,7 +59,6 @@ export const enquiryBaseSchema = z.object({
   email: str,
   phone: str,
   contactMethod: str,
-  marketing: z.boolean().default(false),
   // Spam honeypot — must stay empty
   website: str,
 });
@@ -218,7 +217,7 @@ export const STEP_FIELDS: string[][] = [
   ["notesPath", "likedNotes", "specificNotes", "dislikedNotes", "references", "intensity", "wearTimes", "avoidIngredients"],
   ["bottles", "bottlesTotal", "packaging"],
   ["requiredBy", "flexibility"],
-  ["email", "phone", "contactMethod", "marketing"],
+  ["email", "phone", "contactMethod"],
   [],
 ];
 
