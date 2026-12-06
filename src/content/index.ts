@@ -4,4 +4,4 @@
  */
 export { en as content } from "./en";
 export type { Content } from "./en";
-export { site, whatsappLink, minLeadWeeks } from "./site";
+export { site, whatsappLink, minLeadWeeks, formatPhone } from "./site";

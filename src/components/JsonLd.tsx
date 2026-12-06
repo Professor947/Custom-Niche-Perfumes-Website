@@ -8,7 +8,7 @@ export function LocalBusinessJsonLd() {
     name: site.brandName,
     description: content.meta.description,
     url: site.siteUrl,
-    email: site.contactEmail,
+    ...(site.contactEmail ? { email: site.contactEmail } : {}),
     telephone: site.whatsappNumber,
     image: `${site.siteUrl}/opengraph-image`,
     address: {
@@ -17,7 +17,7 @@ export function LocalBusinessJsonLd() {
       addressCountry: "PK",
     },
     areaServed: { "@type": "Country", name: "Pakistan" },
-    sameAs: [site.instagramUrl],
+    ...(site.instagramUrl ? { sameAs: [site.instagramUrl] } : {}),
     knowsAbout: content.meta.keywords,
   };
   return (

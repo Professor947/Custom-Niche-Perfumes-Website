@@ -17,10 +17,10 @@ export const site = {
   /** [CITY] */
   city: process.env.NEXT_PUBLIC_CITY || "Lahore",
   country: "Pakistan",
-  /** Public contact email shown in the footer. [OWNER_EMAIL] is set server-side via OWNER_EMAIL. */
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@example.com",
+  /** Optional public email for the footer — leave empty to hide it. Briefs go to OWNER_EMAIL (server-side). */
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
   /** [WHATSAPP_NUMBER] — +92 format, e.g. +923001234567 */
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "+923000000000",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "+923154494795",
   /** [CALENDLY_URL] */
   calendlyUrl:
     process.env.NEXT_PUBLIC_CALENDLY_URL || "https://calendly.com/your-handle/consultation",
@@ -36,8 +36,9 @@ export const site = {
   ],
   /** [MIN_ORDER_QTY] — 0 means no minimum */
   minOrderQty: num(process.env.NEXT_PUBLIC_MIN_ORDER_QTY, 0),
-  instagramUrl: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://instagram.com/your-handle",
-  instagramHandle: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE || "@your-handle",
+  /** Optional — leave empty to hide Instagram from the footer. */
+  instagramUrl: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "",
+  instagramHandle: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE || "",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 } as const;
 
@@ -45,6 +46,12 @@ export const site = {
 export function minLeadWeeks(totalBottles: number): number | null {
   const tier = site.leadTimeTiers.find((t) => totalBottles <= t.maxBottles);
   return tier ? tier.weeks : null;
+}
+
+/** "+923154494795" → "+92 315 4494795" for display. */
+export function formatPhone(n: string): string {
+  const m = n.replace(/\s/g, "").match(/^\+92(\d{3})(\d{7})$/);
+  return m ? `+92 ${m[1]} ${m[2]}` : n;
 }
 
 /** wa.me wants digits only, no plus sign. */
