@@ -325,10 +325,9 @@ export function StepQuantity({ onEdit, prefilledQty }: { onEdit: (step: number) 
         </button>
         <p className="flex flex-wrap items-baseline gap-x-3 border-t border-line pt-4 font-serif text-2xl" aria-live="polite">
           {s.total(total)}
-          {expected !== null && (
-            <span className={`font-sans text-sm ${matches ? "text-success" : "text-error"}`}>
-              {matches ? "✓ " : ""}
-              {s.totalOf(expected)}
+          {expected !== null && !matches && (
+            <span className="font-sans text-sm text-error">
+              {total < expected ? s.shortBy(expected - total) : s.overBy(total - expected)}
             </span>
           )}
         </p>

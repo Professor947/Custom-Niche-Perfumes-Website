@@ -405,7 +405,8 @@ export const en = {
       removeRow: "Remove",
       rowLabel: (n: number) => `Size ${n}`,
       total: (n: number) => `Total: ${n} ${n === 1 ? "bottle" : "bottles"}`,
-      totalOf: (expected: number) => `${expected} needed (from step 2)`,
+      shortBy: (n: number) => `${n} fewer than needed`,
+      overBy: (n: number) => `${n} more than needed`,
       minOrder: (min: number) =>
         `Our minimum order is ${min} bottles. If you need fewer, mention it in the consultation — we'll see what's possible.`,
       prefilledFromPurpose: (n: number) => `We've started with ${n} bottles, the number you gave in step 2. Split it across sizes if you like.`,
