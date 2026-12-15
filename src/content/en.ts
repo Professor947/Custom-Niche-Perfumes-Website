@@ -103,19 +103,19 @@ export const en = {
     steps: [
       {
         title: "Share your brief",
-        body: "Tell us about yourself, the occasion and the scents you're drawn to. It takes about ten minutes.",
+        body: "Tell us about yourself, the occasion and the scents you're drawn to. It takes about five minutes.",
       },
       {
         title: "Consultation",
-        body: "A relaxed call to talk through your brief, explore ideas and agree on a direction.",
+        body: "A relaxed call, followed by an in-person meeting, to talk through your brief, explore ideas and agree on a direction.",
       },
       {
         title: "Notes & development",
-        body: "We compose first drafts and send you samples. You wear them, tell us what you feel, and we refine.",
+        body: "We compose first drafts. You wear them, tell us what you feel, and we refine.",
       },
       {
         title: "Bottle & packaging",
-        body: "Choose the bottle, the label or engraving, and the box it arrives in.",
+        body: "Choose the bottle, the label or engraving, and the packaging it arrives in.",
       },
       {
         title: "Production & delivery",
@@ -207,15 +207,14 @@ export const en = {
     eyebrow: "Bottles & packaging",
     title: "The vessel is part of the story.",
     intro:
-      "Once the scent is right, you choose how it's held and how it's given. These are placeholders — our real range will be shown here.",
-    placeholderBadge: "Placeholder image",
+      "Once the scent is right, you choose how it's held and how it's given.",
     items: [
-      { src: "/placeholders/bottle-classic.svg", title: "Bottle styles", body: "Classic, sculpted, heavy-base and travel designs." },
-      { src: "/placeholders/bottle-sizes.svg", title: "Sizes", body: "From 10 ml discovery vials to 100 ml signature bottles." },
-      { src: "/placeholders/engraving.svg", title: "Engraving & labels", body: "Your name, a date, or your brand's own label." },
-      { src: "/placeholders/gift-box.svg", title: "Gift boxes", body: "Rigid boxes, fabric wraps and favour boxes for events." },
-      { src: "/placeholders/cards.svg", title: "Personalised cards", body: "A note from you, printed and tucked inside." },
-      { src: "/placeholders/sets.svg", title: "Sets & kits", body: "Corporate kits and wedding favour sets." },
+      { title: "Bottle styles", body: "Classic, sculpted, heavy-base and travel designs." },
+      { title: "Sizes", body: "From 10 ml discovery vials to 100 ml signature bottles." },
+      { title: "Engraving & labels", body: "Your name, a date, or your brand's own label." },
+      { title: "Gift boxes", body: "Rigid boxes, fabric wraps and favour boxes for events." },
+      { title: "Personalised cards", body: "A note from you, printed and tucked inside." },
+      { title: "Sets & kits", body: "Corporate kits and wedding favour sets." },
     ],
   },
 

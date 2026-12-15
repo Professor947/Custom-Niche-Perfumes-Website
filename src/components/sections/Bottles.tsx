@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { content } from "@/content";
 import { Container, Eyebrow, SectionTitle } from "../ui";
 import { Reveal } from "../Reveal";
@@ -13,22 +12,12 @@ export function Bottles() {
           <SectionTitle id="bottles-title">{b.title}</SectionTitle>
           <p className="mt-6 text-lg leading-relaxed text-stone">{b.intro}</p>
         </Reveal>
-        <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-14 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {b.items.map((item, i) => (
-            <Reveal as="li" key={item.title} delay={(i % 3) * 90}>
-              <figure>
-                <div className="relative aspect-[4/5] overflow-hidden bg-paper">
-                  {/* REPLACE: swap the files in /public/placeholders with real photography (keep the names, or edit src in content/en.ts). */}
-                  <Image src={item.src} alt="" fill unoptimized={item.src.endsWith(".svg")} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-                  <span className="absolute top-3 left-3 bg-ivory/90 px-2 py-1 text-[0.65rem] tracking-[0.15em] text-stone uppercase">
-                    {b.placeholderBadge}
-                  </span>
-                </div>
-                <figcaption className="mt-4">
-                  <p className="font-serif text-2xl font-medium">{item.title}</p>
-                  <p className="mt-1 text-stone">{item.body}</p>
-                </figcaption>
-              </figure>
+            <Reveal as="li" key={item.title} delay={(i % 3) * 90} className="bg-ivory p-6 sm:p-8">
+              <p className="font-serif text-sm tracking-[0.1em] text-gold-deep">{String(i + 1).padStart(2, "0")}</p>
+              <h3 className="mt-3 font-serif text-2xl font-medium">{item.title}</h3>
+              <p className="mt-2 leading-relaxed text-stone">{item.body}</p>
             </Reveal>
           ))}
         </ul>
