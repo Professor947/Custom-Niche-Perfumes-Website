@@ -207,14 +207,12 @@ export const en = {
     eyebrow: "Bottles & packaging",
     title: "The vessel is part of the story.",
     intro:
-      "Once the scent is right, you choose how it's held and how it's given.",
+      "Once the scent is right, you choose how it's held and how it's given. Nothing comes from a fixed catalogue — each part is shaped around your brief.",
     items: [
-      { title: "Bottle styles", body: "Classic, sculpted, heavy-base and travel designs." },
-      { title: "Sizes", body: "From 10 ml discovery vials to 100 ml signature bottles." },
-      { title: "Engraving & labels", body: "Your name, a date, or your brand's own label." },
-      { title: "Gift boxes", body: "Rigid boxes, fabric wraps and favour boxes for events." },
-      { title: "Personalised cards", body: "A note from you, printed and tucked inside." },
-      { title: "Sets & kits", body: "Corporate kits and wedding favour sets." },
+      { title: "The bottle", body: "Chosen with you to suit the scent and the person it's for." },
+      { title: "The size", body: "Made in the size and quantity the moment calls for." },
+      { title: "Personal touches", body: "The details that make it unmistakably yours." },
+      { title: "The presentation", body: "Packaging designed around the occasion, whether it's one gift or many." },
     ],
   },
 

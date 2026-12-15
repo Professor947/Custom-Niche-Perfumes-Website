@@ -102,7 +102,7 @@ Then choose **Deploy → New deployment → Web app**, set "Who has access" to *
 | Business details / placeholders | `.env.local`, or fallbacks in `src/content/site.ts` |
 | Minimum lead times by order size | `leadTimeTiers` in `src/content/site.ts` (the matching wording is in `en.ts`: `howItWorks.leadTime`, the FAQ and `form.step5`) |
 | Fragrance families & note chips | `families` in `src/content/en.ts` (used by the home page and the form) |
-| Bottles & packaging options | `bottles.items` in `src/content/en.ts` (text-only cards: title and one line each). |
+| Bottles & packaging options | `bottles.items` in `src/content/en.ts` (text-only cards, kept generic: title and one line each). |
 | Favicon | `src/app/icon.svg` (placeholder) |
 | Social share image | `src/app/opengraph-image.tsx` generates a placeholder. To use a photo, delete it and add `src/app/opengraph-image.jpg` (1200×630). |
 | Colours & fonts | `@theme` block in `src/app/globals.css`; fonts in `src/app/layout.tsx` |
