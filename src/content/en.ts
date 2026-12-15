@@ -279,7 +279,7 @@ export const en = {
     progress: (current: number, total: number) => `Step ${current} of ${total}`,
     back: "Back",
     next: "Continue",
-    submit: "Send my brief",
+    submit: "Send brief & schedule meeting",
     submitting: "Sending…",
     optional: "optional",
     stepTitles: [
