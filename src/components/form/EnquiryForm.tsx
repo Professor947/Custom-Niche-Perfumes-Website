@@ -315,7 +315,7 @@ export function EnquiryForm() {
             </div>
           ) : (
             status !== "error" && (
-              <button type="submit" disabled={status === "submitting"} aria-busy={status === "submitting"} className={buttonClass("primary", "min-w-36 disabled:opacity-60")}>
+              <button type="submit" disabled={status === "submitting"} aria-busy={status === "submitting"} className={buttonClass("primary", "min-w-36 py-3 text-center leading-snug disabled:opacity-60")}>
                 {status === "submitting" ? F.submitting : F.submit}
               </button>
             )
