@@ -23,7 +23,7 @@ export const site = {
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "+923154494795",
   /** [CALENDLY_URL] */
   calendlyUrl:
-    process.env.NEXT_PUBLIC_CALENDLY_URL || "https://calendly.com/khawaja-saif/30min",
+    process.env.NEXT_PUBLIC_CALENDLY_URL || "https://calendly.com/omar-khayyam/30min",
   /**
    * Minimum lead time by order size (total bottles). Orders above the last tier
    * have their timeline agreed with the client. Edit here to change the rules.
