@@ -24,15 +24,18 @@ export function Hero() {
             </ButtonLink>
           </div>
         </div>
-        <div className="relative mx-auto hidden aspect-[777/953] w-full max-w-md md:block">
-          {/* Photo inside the arch ("door"). The full photo sits at the bottom so nothing is cropped; a blurred copy
-              fills the top of the arch. To swap it, replace public/images/hero-bottle.jpg (roughly square). */}
-          <div className="absolute inset-0 overflow-hidden rounded-t-full bg-sand">
-            <Image src="/images/hero-bottle.jpg" alt="" fill sizes="(min-width: 768px) 448px, 0px" className="scale-125 object-cover object-top blur-2xl" aria-hidden="true" />
-            <div className="absolute inset-x-0 bottom-0 aspect-[777/721] [mask-image:linear-gradient(to_bottom,transparent,black_14%)]">
-              <Image src="/images/hero-bottle.jpg" alt={h.imageAlt} fill priority sizes="(min-width: 768px) 448px, 0px" className="object-cover" />
-            </div>
-          </div>
+        {/* Arch-shaped product photo (transparent corners). To swap it, replace public/images/hero-bottle.webp
+            and update width/height below to the new file's pixel size. */}
+        <div className="mx-auto hidden w-full max-w-md md:block">
+          <Image
+            src="/images/hero-bottle.webp"
+            alt={h.imageAlt}
+            width={848}
+            height={692}
+            priority
+            sizes="(min-width: 768px) 448px, 0px"
+            className="h-auto w-full"
+          />
         </div>
       </Container>
     </section>
