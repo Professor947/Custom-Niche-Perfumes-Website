@@ -17,7 +17,7 @@ export function Progress({ current, maxStep, onJump }: { current: number; maxSte
       <div className="mt-3 h-[3px] w-full bg-line" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current + 1} aria-label={F.progress(current + 1, total)}>
         <div className="h-full bg-ink transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </div>
-      <ol className="mt-3 grid grid-cols-7 gap-1 sm:gap-2">
+      <ol className="mt-3 flex items-start justify-between gap-1 sm:gap-3">
         {F.stepTitles.map((t, i) => {
           const isCurrent = i === current;
           const reachable = i <= maxStep;
@@ -29,7 +29,7 @@ export function Progress({ current, maxStep, onJump }: { current: number; maxSte
                 disabled={!reachable || isCurrent}
                 aria-current={isCurrent ? "step" : undefined}
                 aria-label={F.goToStep(i + 1, t)}
-                className={`flex min-h-11 w-full flex-col items-center gap-1 text-center text-xs leading-tight sm:items-start sm:text-left ${
+                className={`flex min-h-11 flex-col items-center gap-1 text-center text-xs leading-tight whitespace-nowrap ${
                   isCurrent ? "font-medium text-ink" : reachable ? "cursor-pointer text-stone underline-offset-4 hover:text-ink hover:underline" : "cursor-default text-stone/60"
                 }`}
               >
