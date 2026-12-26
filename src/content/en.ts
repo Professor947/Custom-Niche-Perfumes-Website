@@ -49,6 +49,7 @@ export const en = {
       "Choose the notes. Smell the drafts. Pick the bottle and the box. We compose an original fragrance around your story — one that has never existed before.",
     primaryCta: "Start your perfume",
     secondaryCta: "How it works",
+    imageAlt: `A ${site.brandName} artisan perfume bottle with its gift box`,
   },
 
   original: {
