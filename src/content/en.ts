@@ -72,11 +72,6 @@ export const en = {
         bespoke: "Smell like you",
       },
       {
-        label: "Formula ownership",
-        replica: "None, or shared with every other buyer",
-        bespoke: "Developed for you, for your use",
-      },
-      {
         label: "Your involvement",
         replica: "None — you pick from a list",
         bespoke: "Notes, sample revisions, bottle and packaging",
@@ -92,8 +87,6 @@ export const en = {
         bespoke: "Can become your own perfume brand",
       },
     ],
-    referenceNote:
-      "If you share perfumes you've loved, we use them only to understand your taste — the notes, families and intensity you enjoy. Never as a formula to replicate.",
   },
 
   howItWorks: {
@@ -226,7 +219,7 @@ export const en = {
       },
       {
         q: "Can I bring a perfume I like as a reference?",
-        a: "Yes, please do. It's one of the best ways to tell us what you enjoy. We use references to understand your taste — the families, notes and intensity you're drawn to — never as a formula to recreate.",
+        a: "Yes, you may. We use references to understand your taste — the families, notes and intensity you're drawn to — never as a formula to recreate.",
       },
       {
         q: "How long does it take?",
@@ -294,7 +287,7 @@ export const en = {
     errorSummary: "Please check the highlighted fields.",
     goToStep: (n: number, title: string) => `Go to step ${n}: ${title}`,
     backToReview: "Back to review",
-    restoredNotice: "Welcome back — we've kept the answers you entered earlier on this device.",
+    restoredNotice: "Welcome back.",
     startOver: "Start a new brief",
     startOverConfirm: "Clear your saved answers and start a new brief?",
 

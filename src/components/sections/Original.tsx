@@ -63,11 +63,6 @@ export function Original() {
           ))}
         </ul>
 
-        <Reveal>
-          <p className="mt-10 max-w-2xl border-l-2 border-gold pl-5 font-serif text-xl leading-snug font-medium text-ink italic">
-            {o.referenceNote}
-          </p>
-        </Reveal>
       </Container>
     </section>
   );
