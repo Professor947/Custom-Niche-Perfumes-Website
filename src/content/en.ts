@@ -222,7 +222,7 @@ export const en = {
       },
       {
         q: "Can I bring a perfume I like as a reference?",
-        a: "Yes, please do. It's one of the best ways to tell us what you enjoy. We use references to understand your taste — the families, notes and intensity you're drawn to — never as a formula to recreate.",
+        a: "Yes, you may. We use references to understand your taste — the families, notes and intensity you're drawn to — never as a formula to recreate.",
       },
       {
         q: "How long does it take?",
