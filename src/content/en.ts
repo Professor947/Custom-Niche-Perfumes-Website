@@ -72,11 +72,6 @@ export const en = {
         bespoke: "Smell like you",
       },
       {
-        label: "Formula ownership",
-        replica: "None, or shared with every other buyer",
-        bespoke: "Developed for you, for your use",
-      },
-      {
         label: "Your involvement",
         replica: "None — you pick from a list",
         bespoke: "Notes, sample revisions, bottle and packaging",
@@ -92,8 +87,6 @@ export const en = {
         bespoke: "Can become your own perfume brand",
       },
     ],
-    referenceNote:
-      "If you share perfumes you've loved, we use them only to understand your taste — the notes, families and intensity you enjoy. Never as a formula to replicate.",
   },
 
   howItWorks: {
